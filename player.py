@@ -8,6 +8,7 @@ class Player(CircleShape):
         super().__init__(x,y,PLAYER_RADIUS)
         self.rotation = 0
         self.cooldown = 0
+        self.invincibility = 0.0
 
     # in the Player class
     def triangle(self):
@@ -19,12 +20,18 @@ class Player(CircleShape):
         return [a, b, c]
 
     def draw(self, screen):
+        # Blink while invincible after a respawn
+        if self.invincibility > 0 and int(self.invincibility * 12) % 2 == 0:
+            return
         pygame.draw.polygon(screen,'white',self.triangle(), LINE_WIDTH)
 
     def rotate(self,dt):
         self.rotation += PLAYER_TURN_SPEED * dt
 
     def update(self, dt):
+        if self.invincibility > 0:
+            self.invincibility = max(0.0, self.invincibility - dt)
+
         keys = pygame.key.get_pressed()
         if self.cooldown > 0:
             self.cooldown -= dt
@@ -45,6 +52,13 @@ class Player(CircleShape):
                 self.cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
             self.shoot()
         
+
+    def respawn(self, x, y):
+        self.position.update(x, y)
+        self.velocity.update(0, 0)
+        self.rotation = 0
+        self.cooldown = 0
+        self.invincibility = PLAYER_INVINCIBILITY_SECONDS
 
     def move(self,dt):
         unit_vector = pygame.Vector2(0, 1)
